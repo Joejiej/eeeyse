@@ -1,0 +1,81 @@
+[project]
+name = "eeeyse"
+version = "0.19.0"
+description = "在本机运行的多 Agent 信息助手：工作任务、日报、群聊、研讨室与领域热点"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.165.0",
+  "keyring>=25.7.0",
+  "tzdata>=2025.2",
+  "pydantic>=2.10",
+  "sqlite-vec>=0.1.6",
+  "uvicorn>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "import-linter>=2.17",
+    "pyright>=1.1.414",
+    "pytest>=8",
+    "ruff>=0.17.6",
+]
+
+[project.scripts]
+eeeyse = "eeeyse.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["eeeyse"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 160
+target-version = "py312"
+# 采集模块已接入统一代码规范与 CI；试验和独立脚本按各自范围检查。
+extend-exclude = ["spikes", "scripts"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B", "UP", "SIM"]
+ignore = ["E731", "SIM108", "SIM102", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["SIM115"]            # 测试里一次性读写小文件，不强制上下文管理器
+
+[tool.pyright]
+include = ["eeeyse"]
+exclude = ["eeeyse/acquire", "**/__pycache__"]
+typeCheckingMode = "basic"
+pythonVersion = "3.12"
+
+# 依赖方向（《总体规划》§3.5 规则 1、5；ADR-0001、ADR-0003、ADR-0010）
+[tool.importlinter]
+root_package = "eeeyse"
+include_external_packages = false
+
+[[tool.importlinter.contracts]]
+name = "分层：只能依赖下层"
+type = "layers"
+layers = [
+  "eeeyse.cli",
+  "eeeyse.server",
+  "eeeyse.app",
+  "eeeyse.features",
+  "eeeyse.data",
+  "eeeyse.llm",
+  "eeeyse.core",
+]
+
+[[tool.importlinter.contracts]]
+name = "核心不导入采集包（只有组装层和启动入口可以）"
+type = "forbidden"
+source_modules = ["eeeyse.core", "eeeyse.llm", "eeeyse.data", "eeeyse.features"]
+forbidden_modules = ["eeeyse.acquire"]

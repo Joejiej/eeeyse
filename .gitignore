@@ -1,0 +1,22 @@
+# 数据与产物（走备份，不入库）
+/data/
+/reports/
+/site/
+/logs/
+/.backup/
+*.db
+*.db-wal
+*.db-shm
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# 系统
+.DS_Store
+# 个人配置（模板是 config.example.toml）
+/config.toml
+
+# 历史本机调度配置（公开版使用后台作业与跨平台 CLI）
+/scripts/*.plist
+/scripts/collect_daily.sh

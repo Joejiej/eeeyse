@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>eeeyse · 模型与密钥</title>
+<script>(function(){try{var t=localStorage.getItem('gh-daily-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="/static/app.css">
+<meta name="eeeyse-token" content="__EEEYSE_TOKEN__">
+<script src="/static/genui.js" defer></script>
+<script src="/static/chat.js" defer></script>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="logo" href="/"><svg viewBox="0 0 24 24"><rect class="lb" x="1" y="1" width="22" height="22" rx="6"/><path class="ll" d="M5.5 15.5l4-4 3 3 6-6.5"/><path class="ll" d="M14.5 8h4v4"/></svg><span>eeeyse</span></a>
+  <nav class="eds"><a class="ed" href="/">工作台</a><a class="ed" href="/profile">画像</a><a class="ed" href="/system">系统</a><a class="ed active" href="/settings">设置</a></nav>
+  <button class="ghost" id="theme" aria-label="深 / 浅色"><svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div></header>
+
+<section class="hero in">
+  <div>
+    <div class="eyebrow">SETTINGS · MODELS &amp; KEYS</div>
+    <h1>模型与密钥</h1>
+    <p class="sub">配置各家模型服务商的 API Key，并为每个 Agent 角色选择要用的模型。领域专家运行在 Hermes，其余角色运行在 OpenCode，嵌入模型在本机 Ollama。</p>
+  </div>
+  <div class="safe">
+    <div><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span><b>Key 存在系统密钥库</b>（macOS 钥匙串 / Windows 凭据管理器），不写入文件和数据库；页面上只显示末 4 位。</span></div>
+    <div><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span><b>只发给对应服务商</b>：测试连接时调用其官方模型列表接口（不产生生成费用）。</span></div>
+    <div><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span><b>只在本机可访问</b>：服务只监听 127.0.0.1，写操作需要本页面的会话令牌。</span></div>
+  </div>
+</section>
+
+<main class="grid in">
+  <section class="mod" id="github-acquire">
+    <header class="mh"><div class="mt"><h2>GitHub 数据采集</h2><p>示例日报在本机采集公开仓库数据。token 只存系统密钥库，权限只需读取公开仓库。</p></div></header>
+    <form id="github-token-form" class="row">
+      <input class="inp" id="github-token" type="password" autocomplete="off" spellcheck="false" placeholder="GitHub personal access token" aria-label="GitHub token">
+      <button class="btn pri" type="submit">保存并采集</button>
+      <button class="btn" type="button" id="github-retry">检查更新</button>
+      <button class="btn" type="button" id="github-delete">清除 token</button>
+    </form>
+    <p class="note" id="github-state" role="status">加载采集状态…</p>
+  </section>
+
+  <section class="mod">
+    <header class="mh"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10"/></svg></span>
+      <div class="mt"><h2>服务商</h2><p>填写 API Key → 测试连接 → 拉取可用模型。关闭的服务商不会出现在角色的选择里。</p></div><span class="mc" id="pcount"></span></header>
+    <div class="pgrid" id="providers"></div>
+  </section>
+
+  <section class="mod">
+    <header class="mh"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M18 14c2 .7 3 2.6 3 6"/></svg></span>
+      <div class="mt"><h2>角色模型</h2><p>每个 Agent 角色从下拉列表选择服务商与模型（模型来自该服务商「测试连接」拉回的列表）；可设备用模型。修改后自动保存。<br>
+        「测试」会用所选模型真实发送一条极短的请求，消耗少量 token；每日预算目前只记录。</p></div>
+      <button class="btn pri" id="testall" type="button">一键测试</button></header>
+    <table class="rtab"><thead><tr><th>角色</th><th>运行时</th><th>服务商</th><th>模型</th><th>备用服务商</th><th>备用模型</th><th>每日预算 $</th><th>测试</th></tr></thead><tbody id="roles"></tbody></table>
+  </section>
+
+  <section class="mod">
+    <header class="mh"><span class="mi"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 5-6"/></svg></span>
+      <div class="mt"><h2>用量监控</h2><p>每次模型调用（角色测试、试一试，以及之后的 Agent 任务）都会记录：角色、模型、成败、延迟、token。服务商返回费用时一并记录。</p></div>
+      <div class="seg" id="udays"><button data-d="1">1 天</button><button data-d="7" class="on">7 天</button><button data-d="30">30 天</button></div></header>
+    <div id="usage"><div class="ph">加载中…</div></div>
+  </section>
+
+  <section class="mod">
+    <header class="mh"><span class="mi"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></span>
+      <div class="mt"><h2>试一试</h2><p>用某个角色当前配置的模型真实对话一次（主模型失败会自动换备用模型），会消耗 token 并计入用量。</p></div></header>
+    <form class="ask" id="ask">
+      <div class="row"><select class="sel" name="role" id="askrole"></select>
+        <input class="inp" name="prompt" placeholder="输入一句话，例如：用一句话介绍你自己" maxlength="2000" autocomplete="off">
+        <button class="btn pri" type="submit">发送</button></div>
+      <details class="models" id="askprompt"><summary>查看这个角色的提示词</summary><div class="aprompt" id="askprompttext">加载中…</div></details>
+      <div class="askout" id="askout"></div>
+    </form>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const TOKEN = "__EEEYSE_TOKEN__";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S = { providers: [], roles: [] };
+async function loadGitHub() {
+  try {
+    const d = await api('GET', '/api/acquire/github');
+    $('#github-state').textContent = (d.configured ? 'token 已配置 ' + d.hint : '尚未配置 token') + ' · ' + (d.error || d.daily.message);
+  } catch (e) { $('#github-state').textContent = '采集模块未启用：' + e.message; }
+}
+$('#github-token-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const input = $('#github-token');
+  try { await api('PUT', '/api/acquire/github/token', { token: input.value.trim() }); input.value = ''; await loadGitHub(); toast('已保存，后台采集已提交'); }
+  catch (e) { toast(e.message, true); }
+});
+$('#github-retry').addEventListener('click', async () => {
+  try { await api('POST', '/api/acquire/github/run'); await loadGitHub(); }
+  catch (e) { toast(e.message, true); }
+});
+$('#github-delete').addEventListener('click', async () => {
+  try { await api('DELETE', '/api/acquire/github/token'); await loadGitHub(); }
+  catch (e) { toast(e.message, true); }
+});
+loadGitHub();
+setInterval(loadGitHub, 10000);
+
+let addDraft = { label: '', base_url: '', err: '' };
+let flashId = null;
+
+function toast(msg, bad) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast on' + (bad ? ' bad' : '');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = 'toast', 2600);
+}
+async function api(method, path, body) {
+  const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json', 'X-Eeeyse-Token': TOKEN },
+                                body: body === undefined ? undefined : JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.detail ? (typeof d.detail === 'string' ? d.detail : '输入不合法') : ('请求失败 ' + r.status));
+  return d;
+}
+
+function statusChip(p) {
+  if (!p.needs_key) return p.test ? (p.test.ok ? '<span class="chip ok">本机可用</span>' : '<span class="chip bad">未连通</span>') : '<span class="chip">无需 Key</span>';
+  if (!p.key_set) return '<span class="chip">未配置</span>';
+  let s = `<span class="chip key">${esc(p.key_hint)}</span>`;
+  if (p.test) s += p.test.ok ? ' <span class="chip ok">测试通过</span>' : ' <span class="chip bad">测试失败</span>';
+  return s;
+}
+
+function renderProviders() {
+  const box = $('#providers');
+  box.innerHTML = S.providers.map(p => `
+  <div class="pc${p.enabled ? '' : ' off'}" data-id="${esc(p.id)}">
+    <div class="pc-h"><b>${esc(p.label)}</b><code>${esc(p.id)}</code>
+      <label class="tog" title="启用 / 关闭"><input type="checkbox" data-act="enable" ${p.enabled ? 'checked' : ''}><span></span></label></div>
+    <div class="row">${statusChip(p)}</div>
+    <div class="url"><span data-url>${esc(p.base_url)}</span><button data-act="edit-url">修改</button></div>
+    ${p.needs_key ? `<div class="row"><input class="inp" type="password" autocomplete="off" spellcheck="false"
+        placeholder="${p.key_set ? '输入新 Key 以替换' : '粘贴 API Key'}" data-key aria-label="${esc(p.label)} API Key">
+      <button class="btn pri" data-act="save-key">保存</button></div>` : ''}
+    <div class="row">
+      <button class="btn sm" data-act="test" ${(!p.needs_key || p.key_set) ? '' : 'disabled'}>测试连接</button>
+      ${p.key_set ? '<button class="btn sm dang" data-act="del-key">清除 Key</button>' : ''}
+      ${p.custom ? '<button class="btn sm dang" data-act="remove">删除</button>' : ''}
+    </div>
+    <div class="msg${p.test ? (p.test.ok ? ' ok' : ' bad') : ''}">${p.test ? esc(p.test.msg) + ' · ' + esc(p.test.at.slice(5, 16).replace('T', ' ')) : ''}</div>
+    ${p.models.length ? `<details class="models"><summary>可用模型 ${p.models.length} 个</summary><div>${p.models.map(esc).join('<br>')}</div></details>` : ''}
+    ${p.kind === 'openai_compat' && p.preset_groups.length ? `<div class="pre">${p.preset_groups.map(g => `<label class="prel">
+        <span class="tog sm"><input type="checkbox" data-act="preset" data-g="${esc(g)}" ${p.presets.includes(g) ? 'checked' : ''}><span></span></span>
+        <b>${esc(g.toUpperCase())} 预设型号</b><span class="note">${p.presets.includes(g) ? esc(p.preset_models.join('、')) : '已关闭'}</span></label>`).join('')}</div>` : ''}
+    ${(p.key_set || !p.needs_key) ? `<div class="mm">
+      <div class="mm-h">手动添加的模型 <span class="note">接口不返回模型列表时使用</span></div>
+      <div class="mm-list">${p.manual_models.map(m => `<span class="mchip">${esc(m)}<button type="button" data-act="rm-model" data-m="${esc(m)}" aria-label="移除 ${esc(m)}">×</button></span>`).join('') || '<span class="note">暂无</span>'}</div>
+      <div class="row"><input class="inp" data-models placeholder="如 gpt-5, gpt-5-mini, gpt-4.1" aria-label="添加模型"><button class="btn sm" data-act="add-models" type="button">添加</button></div>
+    </div>` : ''}
+    ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
+  </div>`).join('') + `
+  <form class="addc" id="addc" novalidate>
+    <b>添加自定义服务商</b><span class="note">任何 OpenAI 兼容接口（自建网关、其他云厂商）。添加后在卡片里填 Key、测试连接。</span>
+    <input class="inp" name="label" placeholder="显示名称，如：我的网关" maxlength="40" value="${esc(addDraft.label)}">
+    <input class="inp" name="base_url" placeholder="Base URL，如 https://gw.example.com/v1" value="${esc(addDraft.base_url)}">
+    <button class="btn pri" type="submit">添加</button>
+    <div class="msg bad" id="adderr" role="alert">${esc(addDraft.err)}</div>
+  </form>`;
+  if (flashId) {
+    const c = box.querySelector(`.pc[data-id="${CSS.escape(flashId)}"]`);
+    if (c) { c.classList.add('flash'); c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+             const k = c.querySelector('[data-key]'); if (k) setTimeout(() => k.focus({ preventScroll: true }), 400); }
+    flashId = null;
+  }
+  $('#pcount').textContent = `已配置 ${S.providers.filter(p => p.key_set || !p.needs_key).length} / ${S.providers.length}`;
+}
+
+function provOptions(selected, forRole) {
+  const list = S.providers.filter(p => p.enabled && (p.key_set || !p.needs_key))
+                          .filter(p => forRole === 'embedding' ? p.id === 'ollama' : true);
+  return '<option value="">— 未选择 —</option>' + list.map(p =>
+    `<option value="${esc(p.id)}" ${p.id === selected ? 'selected' : ''}>${esc(p.label)}</option>`).join('') +
+    (selected && !list.some(p => p.id === selected) ? `<option value="${esc(selected)}" selected>${esc(selected)}（不可用）</option>` : '');
+}
+function modelList(pid) {
+  const p = S.providers.find(x => x.id === pid);
+  return p ? p.models : [];
+}
+const FAMILIES = [['gpt', 'GPT'], ['o1', 'OpenAI o 系列'], ['o3', 'OpenAI o 系列'], ['o4', 'OpenAI o 系列'], ['claude', 'Claude'],
+  ['gemini', 'Gemini'], ['deepseek', 'DeepSeek'], ['qwen', 'Qwen'], ['glm', 'GLM'], ['kimi', 'Kimi'], ['moonshot', 'Kimi']];
+function family(m) {
+  const n = m.toLowerCase().split('/').pop();
+  const f = FAMILIES.find(([k]) => n.startsWith(k));
+  return f ? f[1] : '其他';
+}
+function modelSelect(field, pid, value, role) {
+  if (!pid) return `<select class="sel msel" data-f="${field}" disabled><option>先选服务商</option></select>`;
+  const all = modelList(pid);
+  const list = role === 'embedding' ? all.filter(m => /embed|bge|e5|gte|nomic/i.test(m) || m === value) : all;
+  const groups = {};
+  list.forEach(m => (groups[family(m)] = groups[family(m)] || []).push(m));
+  const order = [...new Set(FAMILIES.map(f => f[1])), '其他'].filter(g => groups[g]);
+  let html = `<select class="sel msel" data-f="${field}"><option value="">— 选择模型 —</option>`;
+  html += order.map(g => `<optgroup label="${esc(g)}（${groups[g].length}）">` +
+    groups[g].map(m => `<option value="${esc(m)}" ${m === value ? 'selected' : ''}>${esc(m)}</option>`).join('') + '</optgroup>').join('');
+  if (value && !list.includes(value)) html += `<option value="${esc(value)}" selected>${esc(value)}（手动）</option>`;
+  html += '<option value="__manual__">✎ 手动输入…</option></select>';
+  if (!list.length) html += '<div class="note">还没有模型列表：先在上方「测试连接」，或手动输入</div>';
+  return html;
+}
+let TESTS = {};
+function testCell(role) {
+  const t = TESTS[role];
+  let res = '';
+  if (t === 'running') res = '<div class="msg">测试中…</div>';
+  else if (t) {
+    const line = (k, x) => !x ? '' : `<div class="msg ${x.skipped ? '' : x.ok ? 'ok' : 'bad'}">${k}${x.ok ? '✓' : x.skipped ? '–' : '✗'} ${esc(x.msg)}` +
+      `${x.ok && x.tokens_in != null ? ` · ${x.tokens_in}+${x.tokens_out ?? 0} tok` : ''}</div>`;
+    res = line(t.fallback ? '主 ' : '', t.main) + line('备 ', t.fallback);
+  }
+  return `<button class="btn sm" data-act="test-role" type="button" ${t === 'running' ? 'disabled' : ''}>测试</button>${res}`;
+}
+
+function renderRoles() {
+  $('#roles').innerHTML = S.roles.map(r => `<tr data-role="${esc(r.role)}">
+      <td class="rn"><b>${esc(r.name)} <span class="saved" data-saved>已保存</span></b><span>${esc(r.desc)}</span></td>
+      <td><span class="rt ${esc(r.runtime)}">${esc(r.runtime)}</span></td>
+      <td><select class="sel" data-f="provider_id">${provOptions(r.provider_id, r.role)}</select></td>
+      <td>${modelSelect('model', r.provider_id, r.model, r.role)}</td>
+      <td>${r.role === 'embedding' ? '<span class="note">—</span>' : `<select class="sel" data-f="fallback_provider">${provOptions(r.fallback_provider, r.role)}</select>`}</td>
+      <td>${r.role === 'embedding' ? '' : r.fallback_provider ? modelSelect('fallback_model', r.fallback_provider, r.fallback_model, r.role) : '<span class="note">可选</span>'}</td>
+      <td><input class="inp bud" data-f="daily_budget_usd" type="number" min="0" max="10000" step="0.5" value="${r.daily_budget_usd ?? ''}" placeholder="—"></td>
+      <td class="tc">${testCell(r.role)}</td>
+    </tr>`).join('');
+  const any = S.roles.some(r => r.provider_id && r.model);
+  const btn = $('#testall');
+  if (btn && !btn.dataset.busy) { btn.disabled = !any; btn.title = any ? '' : '先为角色分配模型'; }
+}
+
+function render() { renderProviders(); renderRoles(); fillAskRoles(); }
+
+async function load() {
+  try { S = await api('GET', '/api/settings'); render(); loadUsage(); }
+  catch (e) { toast('读取配置失败：' + e.message, true); }
+}
+
+$('#providers').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.type === 'checkbox') return;
+  const card = b.closest('.pc'), id = card && card.dataset.id, act = b.dataset.act;
+  try {
+    if (act === 'save-key') {
+      const inp = $('[data-key]', card); const key = inp.value.trim();
+      if (!key) return toast('先粘贴 Key', true);
+      b.disabled = true; inp.value = '';
+      S = await api('PUT', `/api/providers/${id}/key`, { key });
+      render(); toast('已保存到系统密钥库，可以测试连接了');
+    } else if (act === 'test') {
+      b.disabled = true; b.textContent = '测试中…';
+      const d = await api('POST', `/api/providers/${id}/test`); S = d; render();
+      toast(d.result.msg, !d.result.ok);
+    } else if (act === 'del-key') {
+      if (!confirm('从系统密钥库删除这个 Key？使用它的角色会无法调用。')) return;
+      S = await api('DELETE', `/api/providers/${id}/key`); render(); toast('已清除');
+    } else if (act === 'remove') {
+      if (!confirm('删除这个自定义服务商？')) return;
+      S = await api('DELETE', `/api/providers/${id}`); render(); toast('已删除');
+    } else if (act === 'add-models' || act === 'rm-model') {
+      const p = S.providers.find(x => x.id === id);
+      let list = [...p.manual_models];
+      if (act === 'add-models') {
+        const inp = $('[data-models]', card);
+        const add = inp.value.split(/[,，\s]+/).map(x => x.trim()).filter(Boolean);
+        if (!add.length) return toast('先输入模型名，多个用逗号分隔', true);
+        list = [...list, ...add.filter(m => !list.includes(m))];
+      } else list = list.filter(m => m !== b.dataset.m);
+      S = await api('PUT', `/api/providers/${id}/models`, { models: list }); render();
+      toast(act === 'add-models' ? '已添加，可在角色模型的下拉列表中选择' : '已移除');
+    } else if (act === 'edit-url') {
+      const cur = $('[data-url]', card).textContent;
+      const v = prompt('Base URL', cur); if (!v || v === cur) return;
+      S = await api('PATCH', `/api/providers/${id}`, { base_url: v }); render(); toast('Base URL 已更新，建议重新测试');
+    }
+  } catch (err) { toast(err.message, true); render(); }
+});
+$('#providers').addEventListener('change', async e => {
+  if (e.target.dataset.act === 'preset') {
+    const card = e.target.closest('.pc'), id = card.dataset.id;
+    const groups = [...card.querySelectorAll('[data-act="preset"]')].filter(x => x.checked).map(x => x.dataset.g);
+    try { S = await api('PUT', `/api/providers/${id}/presets`, { groups }); render(); toast(groups.length ? '已开启预设型号，角色下拉中可直接选择' : '已关闭预设型号'); }
+    catch (err) { toast(err.message, true); render(); }
+    return;
+  }
+  if (e.target.dataset.act !== 'enable') return;
+  const id = e.target.closest('.pc').dataset.id;
+  try { S = await api('PATCH', `/api/providers/${id}`, { enabled: e.target.checked }); render(); }
+  catch (err) { toast(err.message, true); render(); }
+});
+$('#providers').addEventListener('submit', async e => {
+  if (e.target.id !== 'addc') return; e.preventDefault();
+  const f = e.target, label = f.label.value.trim(), base_url = f.base_url.value.trim();
+  const showErr = m => { addDraft = { label, base_url, err: m }; $('#adderr').textContent = m; };
+  if (!label) return showErr('请填写显示名称');
+  if (!/^https?:\/\/\S+$/i.test(base_url)) return showErr('Base URL 需要以 http:// 或 https:// 开头');
+  const btn = f.querySelector('button'); btn.disabled = true; btn.textContent = '添加中…';
+  try {
+    const d = await api('POST', '/api/providers', { label, base_url });
+    addDraft = { label: '', base_url: '', err: '' }; S = d; flashId = d.added; render();
+    toast('已添加「' + label + '」，在卡片里填 Key 后测试连接');
+  } catch (err) { btn.disabled = false; btn.textContent = '添加'; showErr(err.message); }
+});
+$('#providers').addEventListener('input', e => {
+  const f = e.target.form; if (!f || f.id !== 'addc') return;
+  addDraft = { label: f.label.value, base_url: f.base_url.value, err: '' }; $('#adderr').textContent = '';
+});
+
+$('#roles').addEventListener('change', async e => {
+  const tr = e.target.closest('tr[data-role]'); if (!tr) return;
+  const role = tr.dataset.role, cur = S.roles.find(r => r.role === role) || {};
+  const f = e.target.dataset.f;
+  if ((f === 'model' || f === 'fallback_model') && e.target.value === '__manual__') {
+    const v = prompt('输入模型名（与服务商接口里的模型 ID 完全一致）', '');
+    if (!v || !v.trim()) { renderRoles(); return; }
+    e.target.insertAdjacentHTML('beforeend', `<option value="${esc(v.trim())}">${esc(v.trim())}</option>`);
+    e.target.value = v.trim();
+  }
+  const val = n => { const el = $(`[data-f="${n}"]`, tr); return el && !el.disabled ? el.value.trim() : ''; };
+  const body = {
+    provider_id: val('provider_id') || null,
+    model: f === 'provider_id' ? null : (val('model') || null),
+    fallback_provider: role === 'embedding' ? null : (val('fallback_provider') || null),
+    fallback_model: f === 'fallback_provider' ? null : (val('fallback_model') || cur.fallback_model || null),
+    daily_budget_usd: val('daily_budget_usd') === '' ? null : Number(val('daily_budget_usd')),
+  };
+  if (!body.fallback_provider) body.fallback_model = null;
+  try {
+    S = await api('PUT', `/api/roles/${role}`, body);
+    delete TESTS[role]; renderRoles();
+    const s = $(`tr[data-role="${role}"] [data-saved]`); s.classList.add('on'); setTimeout(() => s.classList.remove('on'), 1500);
+  } catch (err) { toast(err.message, true); renderRoles(); }
+});
+$('#roles').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act="test-role"]'); if (!b) return;
+  const role = b.closest('tr').dataset.role;
+  TESTS[role] = 'running'; renderRoles();
+  try { TESTS[role] = await api('POST', `/api/roles/${role}/test`); }
+  catch (err) { TESTS[role] = { main: { ok: false, msg: err.message } }; }
+  renderRoles(); loadUsage();
+});
+$('#testall').addEventListener('click', async e => {
+  const btn = e.currentTarget, targets = S.roles.filter(r => r.provider_id && r.model).map(r => r.role);
+  if (!targets.length) return toast('先为角色分配模型', true);
+  btn.dataset.busy = '1'; btn.disabled = true; btn.textContent = `测试中（${targets.length} 个角色）…`;
+  targets.forEach(r => TESTS[r] = 'running'); renderRoles();
+  try {
+    const d = await api('POST', '/api/roles/test', {});
+    d.results.forEach(x => TESTS[x.role] = x);
+    const ok = d.results.filter(x => x.main.ok).length;
+    toast(`一键测试完成：${ok} / ${d.results.length} 个角色主模型可用`, ok < d.results.length);
+  } catch (err) { targets.forEach(r => TESTS[r] = { main: { ok: false, msg: err.message } }); toast(err.message, true); }
+  delete btn.dataset.busy; btn.textContent = '一键测试'; renderRoles(); loadUsage();
+});
+let UDAYS = 7;
+const n = x => x == null ? '—' : Number(x).toLocaleString();
+async function loadUsage() {
+  try {
+    const u = await api('GET', `/api/usage?days=${UDAYS}`), t = u.total;
+    const roleName = r => (S.roles.find(x => x.role === r) || {}).name || r;
+    const purpose = { role_test: '角色测试', ask: '试一试', task: 'Agent 任务' };
+    if (!t.calls) { $('#usage').innerHTML = `<div class="ph">最近 ${u.days} 天还没有模型调用。去「角色模型」点一次测试，或在下方「试一试」发一句话。</div>`; return; }
+    const days = Object.entries(u.by_day), max = Math.max(...days.map(([, v]) => v.tokens_in + v.tokens_out), 1);
+    $('#usage').innerHTML = `
+      <dl class="kv">
+        <div><dt>调用次数</dt><dd>${n(t.calls)}</dd></div>
+        <div><dt>成功率</dt><dd>${Math.round(100 * t.ok / t.calls)}%</dd></div>
+        <div><dt>输入 token</dt><dd>${n(t.tokens_in)}</dd></div>
+        <div><dt>输出 token</dt><dd>${n(t.tokens_out)}</dd></div>
+        <div><dt>平均延迟</dt><dd>${t.avg_latency_ms == null ? '—' : t.avg_latency_ms + ' ms'}</dd></div>
+        <div><dt>费用（服务商返回）</dt><dd>${t.cost_usd == null ? '未返回' : '$' + t.cost_usd.toFixed(4)}</dd></div>
+      </dl>
+      <div class="ubars">${days.map(([d, v]) => `<div class="ub" title="${d} · ${v.calls} 次 · ${n(v.tokens_in + v.tokens_out)} tok">
+        <i style="height:${Math.max(3, 100 * (v.tokens_in + v.tokens_out) / max)}%"></i><span>${d.slice(5)}</span></div>`).join('')}</div>
+      <div class="ugrid">
+        <table class="utab"><thead><tr><th>角色</th><th>次数</th><th>失败</th><th>token（入 / 出）</th><th>平均延迟</th></tr></thead><tbody>
+          ${u.by_role.map(r => `<tr><td>${esc(roleName(r.role))}</td><td>${r.calls}</td><td class="${r.fail ? 'bad' : ''}">${r.fail}</td><td>${n(r.tokens_in)} / ${n(r.tokens_out)}</td><td>${r.avg_latency_ms ?? '—'} ms</td></tr>`).join('')}</tbody></table>
+        <table class="utab"><thead><tr><th>模型</th><th>次数</th><th>失败</th><th>token（入 / 出）</th></tr></thead><tbody>
+          ${u.by_model.map(m => `<tr><td><code>${esc(m.model)}</code><span class="note"> · ${esc(m.provider_id)}</span></td><td>${m.calls}</td><td class="${m.fail ? 'bad' : ''}">${m.fail}</td><td>${n(m.tokens_in)} / ${n(m.tokens_out)}</td></tr>`).join('')}</tbody></table>
+      </div>
+      <details class="models"><summary>最近 ${u.recent.length} 次调用</summary><div class="urec">${u.recent.map(c =>
+        `<div class="${c.ok ? '' : 'bad'}">${esc(c.at.slice(5, 16).replace('T', ' '))} · ${esc(roleName(c.role))} · ${esc(purpose[c.purpose] || c.purpose)} · <code>${esc(c.model)}</code>${c.is_fallback ? '（备用）' : ''} · ${c.ok ? '✓' : '✗'} ${c.latency_ms ?? '—'} ms${c.tokens_in != null ? ` · ${c.tokens_in}+${c.tokens_out ?? 0} tok` : ''}${c.error ? ' · ' + esc(c.error) : ''}</div>`).join('')}</div></details>`;
+  } catch (err) { $('#usage').innerHTML = `<div class="ph">读取用量失败：${esc(err.message)}</div>`; }
+}
+$('#udays').addEventListener('click', e => {
+  const b = e.target.closest('button[data-d]'); if (!b) return;
+  UDAYS = +b.dataset.d; document.querySelectorAll('#udays button').forEach(x => x.classList.toggle('on', x === b)); loadUsage();
+});
+function fillAskRoles() {
+  const sel = $('#askrole'), cur = sel.value;
+  const ok = S.roles.filter(r => r.provider_id && r.model && r.role !== 'embedding');
+  sel.innerHTML = ok.length ? ok.map(r => `<option value="${esc(r.role)}">${esc(r.name)} · ${esc(r.model)}</option>`).join('')
+                            : '<option value="">先为角色分配模型</option>';
+  if (ok.some(r => r.role === cur)) sel.value = cur;
+}
+async function loadRolePrompt() {
+  const role = $('#askrole').value, box = $('#askprompttext');
+  if (!role) { box.textContent = '先为角色分配模型'; return; }
+  try { const d = await api('GET', `/api/roles/${role}/prompt`); box.textContent = d.prompt || '（这个角色还没有提示词）'; }
+  catch (err) { box.textContent = '读取失败：' + err.message; }
+}
+$('#askrole').addEventListener('change', loadRolePrompt);
+$('#askprompt').addEventListener('toggle', e => { if (e.target.open) loadRolePrompt(); });
+$('#ask').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, role = f.role.value, prompt = f.prompt.value.trim(), out = $('#askout');
+  if (!role) return toast('先为角色分配模型', true);
+  if (!prompt) return toast('先输入一句话', true);
+  const btn = f.querySelector('button'); btn.disabled = true; btn.textContent = '等待回复…';
+  out.innerHTML = '<div class="msg">请求中…</div>';
+  try {
+    const r = await api('POST', '/api/agents/ask', { role, prompt });
+    out.innerHTML = r.ok
+      ? `<div class="askreply">${esc(r.text) || '<span class="note">（没有文本输出）</span>'}</div><div class="note">${esc(r.provider_id)} / <code>${esc(r.model)}</code>${r.used_fallback ? '（备用模型）' : ''} · ${r.latency_ms} ms · ${r.tokens_in}+${r.tokens_out} tok${r.sent_tokens_est && r.tokens_in > r.sent_tokens_est * 3 + 200 ? ` · <span class="bad">输入 token 远多于我们发送的内容（约 ${r.sent_tokens_est}），服务商可能另外加入了提示词</span>` : ''}</div>`
+      : `<div class="msg bad">调用失败：${r.errors.map(esc).join('<br>')}</div>`;
+  } catch (err) { out.innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
+  btn.disabled = false; btn.textContent = '发送'; loadUsage();
+});
+
+$('#theme').addEventListener('click', () => {
+  const r = document.documentElement, n = r.dataset.theme === 'dark' ? 'light' : 'dark';
+  r.dataset.theme = n; try { localStorage.setItem('gh-daily-theme', n); } catch (e) {}
+});
+load();
+</script>
+</body>
+</html>

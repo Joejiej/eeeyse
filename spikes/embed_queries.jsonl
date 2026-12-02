@@ -1,0 +1,50 @@
+{"q": "不想搭后端，想直接在浏览器里演示 DeepSeek 对话", "a": "deepseek-ai/chat-demo"}
+{"q": "把直播长视频自动剪成竖屏短片段", "a": "iamajmeena/neonclipping"}
+{"q": "让本地大模型推理跑得更快的智能体技能", "a": "sybil-solutions/inference-optimisation-skill"}
+{"q": "用多个 AI 并行在手机上做 App 测试", "a": "pierridotite/mobile-agent-testers"}
+{"q": "把一次成功的 Claude Code 会话提炼成小模型也能照做的技能", "a": "sybil-solutions/skill-distill"}
+{"q": "像素风游戏角色做成伪 3D 旋转展示", "a": "danielwh2/sprite-stacking"}
+{"q": "桌面上运行一支本地优先的多智能体团队", "a": "w01fb0ss/PiBot"}
+{"q": "Antigravity 编辑器用的提速 MCP 插件", "a": "INK-Q/agy-fast"}
+{"q": "安全团队检测针对 AI 智能体攻击的规则", "a": "ThreatDefence/agentic-attack-detections"}
+{"q": "给智能体用的市场营销、SEO 技能合集", "a": "boringmarketer/boring-marketing-skills"}
+{"q": "让 AI 帮我逆向分析一个应用是怎么实现的", "a": "morluto/rea"}
+{"q": "给编码智能体固化 计划-测试-评审 的工程流程插件", "a": "affaan-m/ECC"}
+{"q": "一切皆插件的智能体运行时框架，带本地 Web UI", "a": "deepseek-ai/deepseek-harness"}
+{"q": "能自动沉淀技能、越用越聪明的终端智能体", "a": "NousResearch/hermes-agent"}
+{"q": "一个 CLAUDE.md 文件约束编码习惯", "a": "multica-ai/andrej-karpathy-skills"}
+{"q": "团队自托管的工作流自动化平台，可以接 AI 节点", "a": "n8n-io/n8n"}
+{"q": "让 AI 编码代理少写代码、优先复用现有组件的规则", "a": "DietrichGebert/ponytail"}
+{"q": "在自己电脑上下载并运行开源大模型的命令行工具", "a": "ollama/ollama"}
+{"q": "生成立体纸艺风格场景的技能", "a": "xikhar/papercraft"}
+{"q": "Python 里加载预训练模型做推理和训练的标准库", "a": "huggingface/transformers"}
+{"q": "用 C++ 写的本地推理引擎，支持 GGUF 量化模型", "a": "ggml-org/llama.cpp"}
+{"q": "跟着书一步步自己实现一个 GPT", "a": "rasbt/LLMs-from-scratch"}
+{"q": "生产环境高并发部署大模型推理服务", "a": "vllm-project/vllm"}
+{"q": "扫描件和图片里的文字识别成结构化数据", "a": "PaddlePaddle/PaddleOCR"}
+{"q": "解析 PDF 和 Word 文档给智能体用，并保留出处", "a": "opendatalab/MinerU"}
+{"q": "在本地低显存高效微调大模型", "a": "unslothai/unsloth"}
+{"q": "不联网也能用的大模型桌面聊天软件", "a": "nomic-ai/gpt4all"}
+{"q": "不写代码就能微调上百种模型的框架", "a": "hiyouga/LlamaFactory"}
+{"q": "统一管理多款 AI 编程工具的配置和供应商切换", "a": "farion1231/cc-switch"}
+{"q": "把代码库变成知识图谱供 Claude Code 查询", "a": "Graphify-Labs/graphify"}
+{"q": "开源的提示词模板合集", "a": "f/prompts.chat"}
+{"q": "把 LLM 原型做成正式产品的开发平台", "a": "langgenius/dify"}
+{"q": "自托管的类 ChatGPT 网页界面，可以连本地模型", "a": "open-webui/open-webui"}
+{"q": "拖拽式搭建 AI 工作流并发布成 API", "a": "langflow-ai/langflow"}
+{"q": "现成的 RAG 和 Agent 应用示例集合", "a": "Shubhamsaboo/awesome-llm-apps"}
+{"q": "输入一个主题自动生成短视频", "a": "harry0703/MoneyPrinterTurbo"}
+{"q": "一套系统的智能体从零入门中文教程", "a": "datawhalechina/hello-agents"}
+{"q": "一个可以调度多个编码 agent 并在手机上跟进的 IDE", "a": "stablyai/orca"}
+{"q": "两小时训练一个超小语言模型的教学项目", "a": "jingyaogong/minimind"}
+{"q": "web scraping that turns websites into clean markdown for LLMs", "a": "firecrawl/firecrawl"}
+{"q": "platform where an assistant coordinates a team of specialist AI agents", "a": "Significant-Gravitas/AutoGPT"}
+{"q": "beginner course on building generative AI apps from Microsoft", "a": "microsoft/generative-ai-for-beginners"}
+{"q": "a learning roadmap covering LLM fundamentals, fine-tuning and deployment", "a": "mlabonne/llm-course"}
+{"q": "local search engine with BM25 and vector search exposed as an MCP server", "a": "xerj-org/xerj"}
+{"q": "plugin that gives free model access inside dsh without an API key", "a": "Ebony-Vinyl/dsh-our-free-model"}
+{"q": "research what Reddit, X and Hacker News said about a topic this month", "a": "mvanhorn/last30days-skill"}
+{"q": "make videos by writing HTML and render them to MP4 with coding agents", "a": "heygen-com/hyperframes"}
+{"q": "self-hosted workspace where AI work is reviewed against acceptance criteria before sign-off", "a": "mdiri-ai/SoduWork"}
+{"q": "static chat frontend that calls the DeepSeek API directly from the browser", "a": "deepseek-ai/chat-demo"}
+{"q": "run many coding agents in parallel git worktrees and review their diffs", "a": "stablyai/orca"}
