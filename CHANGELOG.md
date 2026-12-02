@@ -2,6 +2,11 @@
 
 格式参照 Keep a Changelog；版本号遵循语义化版本（见 `CONTRIBUTING.md`）。
 
+## [未发布]
+
+### 文档
+- 重写 `README.md` 与 `README.en.md`：新增徽章、亮暗两版主图、快速开始、功能截图、工作原理图、可折叠的常见问题、路线图与致谢；截图放在 `docs/images/`。
+
 ## [0.19.0] - 2026-12-02
 
 首个公开版本：可在 macOS 与 Windows 上按 README 安装使用；示例任务的数据由内置采集模块生成。
@@ -24,7 +29,7 @@
 - 新增 `eeeyse doctor`（`--offline`、`--json`）：逐项检查 Python 与依赖、配置文件、数据库迁移、系统密钥库、模型服务商与角色、示例任务数据、端口、B 档试验；有错误时退出码为 1。
 - 配置引导：新增 `/api/setup`；主管或领域专家没有可用模型时，工作台与任务页顶部提示去设置页。任务还没有任何快照时，日报、周报、月报页显示「还没有数据」的说明，不再显示「读取失败」。
 - 命令行输出在 Windows 上统一使用 UTF-8。
-- 仓库按开源项目规范整理：重写 `README.md`，新增英文版 `README.en.md`、`LICENSE`（MIT）、`CONTRIBUTING.md`、`SECURITY.md`、问题与 PR 模板。
+- 新增英文版 `README.en.md`、`LICENSE`（MIT）、`CONTRIBUTING.md`、`SECURITY.md`、问题与 PR 模板；重写 `README.md`。
 - 新增 `docs/用户指南/`；开发规范并入 `CONTRIBUTING.md`；去掉文档中的个人路径。
 - CI（`.github/workflows/ci.yml`）：macOS 与 Windows 上全新安装、ruff、依赖方向、测试、`eeeyse doctor --offline`、启动冒烟（`scripts/smoke.py`）；macOS 上另做类型检查基线和公开前检查（`public_check.py --no-local`）。
 
