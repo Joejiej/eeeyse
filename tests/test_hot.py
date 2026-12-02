@@ -89,7 +89,8 @@ def test_sources_and_request(con):
     req = hot.issue(con, W)
     assert hot.issue(con, W)["id"] == req["id"]                                          # 幂等
     path = req["outbox_file"]
-    assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
+    if os.name != "nt":                     # Windows 没有 POSIX 权限位，文件靠用户目录的 NTFS 权限保护
+        assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
     spec = json.load(open(path, encoding="utf-8"))
     assert spec["schema"] == hot.REQUEST_SCHEMA and len(spec["sources"]) == 19 and "github" not in [s["channel"] for s in spec["sources"]]
     assert spec["delivery"]["push"]["url"].endswith(f"/api/hot/inbox/{req['id']}")
