@@ -1,0 +1,14 @@
+{
+ "schema": "eeeyse.batch/1",
+ "request_id": "__REQUEST_ID__",
+ "batch_id": "contract-batch-0001",
+ "period": "2026-11-25",
+ "produced_at": "2026-11-25T09:00:00+08:00",
+ "items": [
+  {"fields": {"url": "https://example.org/p/1", "title": "论文 1", "abstract": "摘要 1", "published": "2026-11-25T08:00:00Z", "citations": 11},
+   "metrics": {"citations": 11}, "attachments": {"body": "正文摘录 1"}},
+  {"fields": {"url": "https://example.org/p/2", "title": "论文 2", "abstract": "摘要 2", "published": "2026-11-25T08:00:00Z", "citations": 12},
+   "attachments": {"body": "正文摘录 2"}},
+  {"fields": {"url": "https://example.org/p/3", "title": "论文 3", "published": "2026-11-25T08:00:00Z"}}
+ ]
+}

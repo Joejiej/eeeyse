@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# 提交前检查：密钥扫描 → 禁止数据文件 → 运行测试
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+files=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$files" ] && exit 0
+
+bad=$(echo "$files" | grep -E '^(data|reports|site|logs|\.backup)/|\.db(-wal|-shm)?$' || true)
+if [ -n "$bad" ]; then
+  echo "✗ 不允许提交数据 / 产物文件："; echo "$bad"; exit 1
+fi
+
+pattern='sk-[A-Za-z0-9_-]{20,}|sk-ant-[A-Za-z0-9_-]{10,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY'
+hits=$(echo "$files" | while read -r f; do
+  [ -f "$f" ] && git show ":$f" | grep -n -E "$pattern" | grep -v 'sk-test-1234567890abcd' | sed "s|^|$f:|" || true
+done)
+if [ -n "$hits" ]; then
+  echo "✗ 疑似密钥，拒绝提交："; echo "$hits" | cut -c1-120; exit 1
+fi
+
+if ! command -v uv >/dev/null 2>&1; then
+  echo "✗ 找不到 uv，请先安装：https://docs.astral.sh/uv/"; exit 1
+fi
+log="$(git rev-parse --git-dir)/precommit.log"
+# 适应度函数（《总体规划》§3.9）：代码规范、依赖方向
+if ! uv run --quiet ruff check eeeyse tests >"$log" 2>&1; then
+  echo "✗ ruff 检查未通过："; tail -20 "$log"; exit 1
+fi
+if ! uv run --quiet lint-imports >"$log" 2>&1; then
+  echo "✗ 依赖方向检查未通过："; tail -20 "$log"; exit 1
+fi
+# 类型检查：错误数只减不增（基线在 .pyright-baseline）
+base=$(cat .pyright-baseline 2>/dev/null || echo 999)
+n=$(uv run --quiet pyright --outputjson 2>/dev/null | uv run --quiet python -c 'import json,sys;print(json.load(sys.stdin)["summary"]["errorCount"])' || echo 999)
+if [ "$n" -gt "$base" ]; then
+  echo "✗ pyright 错误 $n 个，超过基线 $base 个"; exit 1
+fi
+if ! uv run --quiet pytest -q >"$log" 2>&1; then
+  echo "✗ 测试失败，详见 $log"; tail -15 "$log"; exit 1
+fi
+echo "✓ 提交前检查通过（密钥扫描、数据文件、代码规范、依赖方向、类型、测试）"

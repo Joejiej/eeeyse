@@ -1,0 +1,32 @@
+name: 问题报告
+description: 安装、启动或使用中遇到的问题
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 安全问题请不要在这里提交，按 SECURITY.md 私下报告。提交前请确认内容里没有 API key 和个人数据。
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象
+      description: 做了什么、看到了什么、期望是什么
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: "1. …\n2. …"
+  - type: textarea
+    id: doctor
+    attributes:
+      label: eeeyse doctor 的输出
+      description: 在项目目录运行 `uv run eeeyse doctor --offline`，粘贴输出
+      render: text
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      placeholder: 例如 macOS 15 / Windows 11，eeeyse 版本（CHANGELOG 最新一节）
+    validations:
+      required: true

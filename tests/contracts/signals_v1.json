@@ -1,0 +1,14 @@
+{
+ "schema": "eeeyse.signals/1",
+ "request_id": "__REQUEST_ID__",
+ "batch_id": "contract-signals-0001",
+ "period": "2026-11-25",
+ "produced_at": "2026-11-25T09:00:00+08:00",
+ "signals": [
+  {"url": "https://arxiv.org/abs/0000.00001", "title": "示例论文", "source": "arXiv", "channel": "arxiv", "kind": "paper",
+   "published": "2026-11-25T01:00:00Z", "summary": "摘要原文", "excerpt": "正文摘录原文", "metrics": {"comments": 3},
+   "evidence_id": "ev-0001", "evidence_sha256": "0000000000000000000000000000000000000000000000000000000000000000"},
+  {"url": "https://news.ycombinator.com/item?id=1", "title": "示例讨论", "source": "Hacker News"},
+  {"url": "https://example.org/blog/1", "title": "清单外的博客", "source": "某博客", "kind": "media"}
+ ]
+}

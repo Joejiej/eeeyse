@@ -1,0 +1,62 @@
+# 按 README 的步骤在 macOS 与 Windows 上全新安装，再做代码检查、测试和启动冒烟。
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      EEEYSE_AUTOPILOT: "off"      # 不启动后台巡检，不调用模型
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: 安装依赖（README「安装」）
+        run: uv sync --locked
+
+      - name: 代码规范
+        run: uv run ruff check eeeyse tests scripts/public_check.py scripts/smoke.py
+
+      - name: 依赖方向
+        run: uv run lint-imports
+
+      - name: 类型检查（错误数不超过基线）
+        if: runner.os == 'macOS'
+        run: |
+          n=$(uv run pyright --outputjson | uv run python -c 'import json,sys;print(json.load(sys.stdin)["summary"]["errorCount"])' || true)
+          base=$(cat .pyright-baseline)
+          echo "pyright 错误 $n 个，基线 $base 个"
+          [ -n "$n" ] && [ "$n" -le "$base" ]
+
+      - name: 测试（含采集模块）
+        run: uv run pytest -q
+
+      - name: 安装自检（README「首次启动」）
+        run: uv run eeeyse doctor --offline
+
+      - name: 启动冒烟
+        run: uv run python scripts/smoke.py
+
+      - name: 公开前检查（只查已跟踪文件）
+        if: runner.os == 'macOS'
+        run: uv run python scripts/public_check.py --no-local

@@ -1,0 +1,50 @@
+# eeeyse 配置模板。复制为 config.toml 后按需修改；没有 config.toml 时按本文件运行。
+# 路径可用 ~；相对路径相对项目根目录。config.toml 不入库，本文件入库。
+
+[paths]
+db = "data/eeeyse.db"
+
+# 示例任务「GitHub AI 日报」的数据位置：每日快照、排除与分类规则、日榜、速读文件。
+# 默认都在数据目录 data/ 下。数据由采集模块交付，见 docs/设计/需求-示例任务采集.md。
+[sources.github_ai]
+enabled = true                  # 启动补采与服务运行期间每日巡检
+snapshots = "data/snapshots"
+rules = "data/config.json"        # 排除名单与分类覆盖
+board = "data/board.json"         # 对账用
+summaries = "data"                # summaries*.json 所在目录
+daily_url = ""                    # 外部日报页面的地址（可选；留空则不显示链接）
+daily_at = "09:30"                # 服务保持运行时的每日采集时间（Asia/Shanghai）
+
+[board]
+top_n = 10
+category_growth_n = 5
+new_window_days = 14
+
+[period]
+baseline_slack_days = 2
+
+# 信息搜集：eeeyse 自己的采集源（与上面只读的日报数据源无关）。
+# 每个源在 source 表登记，采集结果进 evidence 表 + data/cache/evidence/。
+[sources.gh-releases]
+type = "github_releases"
+label = "GitHub Release 动态"
+enabled = true
+# 优先跟当日日报榜单前 N 个项目；榜单缺失时用下面的 repos 兜底
+repos_from_board = true
+top_n = 4
+repos = ["ollama/ollama", "langgenius/dify", "firecrawl/firecrawl"]
+per_repo = 1
+ttl_days = 30
+
+[sources.hn-llm]
+type = "rss"
+label = "Hacker News · LLM"
+enabled = false
+url = "https://hnrss.org/newest?q=LLM&points=100"
+limit = 20
+ttl_days = 7
+
+# 模型预设：在设置页的下拉列表里固定提供的型号（与服务商实际支持的型号名需一致，可用「测试」按钮核对）。
+# 每个服务商卡片上可以开关预设；OpenAI 与自定义的 OpenAI 兼容服务商默认开启 gpt 预设。
+[models.presets]
+gpt = ["gpt-6.1-sol"]
