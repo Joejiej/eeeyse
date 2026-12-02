@@ -282,6 +282,9 @@ def test_endpoints(root, monkeypatch, mem_keyring):  # noqa: F811
     assert client.get(f"/api/rooms/{rid}/search", params={"q": "slow"}).json()["items"][0]["key"] == "b/slow"
     assert client.post(f"/api/rooms/{rid}/materials", json={"kind": "item", "ref": "b/slow"}, headers=H).json()["materials"][1]["ref"] == "b/slow"
     assert client.post(f"/api/rooms/{rid}/materials", json={"kind": "upload", "title": "a.sh", "content": "x"}, headers=H).status_code == 400
+    mid = client.get(f"/api/rooms/{rid}").json()["materials"][1]["id"]
+    assert [m["ref"] for m in client.delete(f"/api/rooms/{rid}/materials/{mid}", headers=H).json()["materials"]] == ["a/fast"]
+    assert client.delete("/api/rooms/r-000000/materials/1", headers=H).status_code == 404
     assert client.post(f"/api/rooms/{rid}/messages", json={"text": "怎么选"}).status_code == 403
     assert client.post(f"/api/rooms/{rid}/messages", json={"text": "怎么选"}, headers=H).json()["message"]["sender"] == "user"
     out = client.post(f"/api/rooms/{rid}/reply", headers=H).json()

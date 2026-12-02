@@ -179,3 +179,15 @@ def test_endpoints(root, monkeypatch, mem_keyring):  # noqa: F811
     html = client.get("/w/github-ai").text
     assert "/static/report.js" in html and 'class="back"' in html and 'data-tab="daily"' in html
     config.load.cache_clear()
+
+
+def test_review_generate_without_snapshots(tmp_root, monkeypatch, mem_keyring):  # noqa: F811
+    """新装、数据还没到位时请求专家日评：返回 404 与原因，而不是 500。"""
+    root = make_root(tmp_root)
+    monkeypatch.setattr(config, "ROOT", root)
+    monkeypatch.setenv("EEEYSE_DB", str(root / "data" / "t.db"))
+    config.load.cache_clear()
+    client = TestClient(server.app, base_url="http://127.0.0.1:8770")
+    r = client.post("/api/w/github-ai/review/generate", headers={"X-Eeeyse-Token": server.TOKEN})
+    assert r.status_code == 404 and "没有快照" in r.json()["detail"]
+    config.load.cache_clear()
