@@ -168,7 +168,8 @@ def _ready(con, monkeypatch, fake=None):
 def test_request_issue_file_and_token(con, monkeypatch):
     wid, req, _ = _ready(con, monkeypatch)
     path = req["outbox_file"]
-    assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
+    if os.name != "nt":                     # Windows 没有 POSIX 权限位，文件靠用户目录的 NTFS 权限保护
+        assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
     spec = json.load(open(path, encoding="utf-8"))
     assert spec["schema"] == "eeeyse.data_request/1" and spec["token"] and spec["request_id"] == req["id"]
     assert spec["hints"]["user_sources"] == ["https://github.com/topics/rag"] and spec["entity"]["key"] == "url"
