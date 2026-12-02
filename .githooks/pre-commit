@@ -32,7 +32,9 @@ if ! uv run --quiet lint-imports >"$log" 2>&1; then
 fi
 # 类型检查：错误数只减不增（基线在 .pyright-baseline）
 base=$(cat .pyright-baseline 2>/dev/null || echo 999)
-n=$(uv run --quiet pyright --outputjson 2>/dev/null | uv run --quiet python -c 'import json,sys;print(json.load(sys.stdin)["summary"]["errorCount"])' || echo 999)
+# 有错误时 pyright 退出码非 0，pipefail 下整条管道算失败；只取 python 打印的数字，取不到（pyright 没跑起来）按 999 处理
+n=$(uv run --quiet pyright --outputjson 2>/dev/null | uv run --quiet python -c 'import json,sys;print(json.load(sys.stdin)["summary"]["errorCount"])' 2>/dev/null) || true
+case "$n" in ''|*[!0-9]*) n=999 ;; esac
 if [ "$n" -gt "$base" ]; then
   echo "✗ pyright 错误 $n 个，超过基线 $base 个"; exit 1
 fi
