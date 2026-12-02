@@ -92,7 +92,10 @@ def add_material(rid: str, body: MaterialIn, con=Depends(get_con)):
 
 @router.delete("/api/rooms/{rid}/materials/{mid}", dependencies=[Depends(require_token)])
 def remove_material(rid: str, mid: int, con=Depends(get_con)):
-    return rooms.remove_material(con, rid, mid)
+    try:
+        return rooms.remove_material(con, rid, mid)
+    except rooms.RoomError as e:
+        _err(e)
 
 
 class MessageIn(BaseModel):

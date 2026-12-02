@@ -76,3 +76,5 @@ def gen_review(wid: str, con=Depends(get_con)):
         return {"ok": True, "current": review.generate(con, wid)}
     except review.ReviewError as e:
         raise HTTPException(409 if "正在写" in str(e) else 400, str(e)) from None
+    except report.ReportError as e:                      # 还没有快照等：与日报接口一致返回 404
+        raise HTTPException(404, str(e)) from None
