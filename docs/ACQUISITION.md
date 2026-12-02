@@ -54,7 +54,11 @@ uv run eeeyse collect --daily --force
 uv run eeeyse collect --source gh-releases
 ```
 
-普通 `collect` 保留对已配置通用来源的采集；示例每日快照需加 `--daily`。Mac 原有 launchd 配置与 shell 调度文件保留在维护者本机、移出公开 Git；新用户不需要安装它们。
+普通 `collect` 保留对已配置通用来源的采集；示例每日快照需加 `--daily`。旧版 macOS LaunchAgent 已退役，新用户无需安装。已有安装升级时，应卸载旧的采集 LaunchAgent，并将 plist 移出 `Library/LaunchAgents`，避免它继续调用已移除的 `scripts/collect_daily.sh`。
+
+2026-12-02 本机核实并完成旧采集任务卸载：先备份 plist，再从 launchd 注销并移除自动加载位置，确认任务不再注册；备份与操作记录保存在不入 Git 的 `logs/retired-launchagents/`。独立日报原型的定时任务未作调整。
+
+调度范围须区分：服务内后台作业目前只自动运行示例日报快照与 README；GitHub Release、RSS 等通用来源仍通过 `uv run eeeyse collect` 或采集 API 手动触发，尚未接入新的每日自动调度。移除失效 LaunchAgent 不代表通用来源已由后台作业接管。
 
 ## 3. 快照与 README 交付
 
